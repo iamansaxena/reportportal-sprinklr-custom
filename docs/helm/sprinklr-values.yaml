@@ -1,0 +1,70 @@
+# Sprinklr ReportPortal — Helm values reference (local fork / docs)
+# QA6 production overlay lives in spr-helm-charts (MR !2588):
+#   charts/reportportal/env/qa6-values.yaml  — full QA6 overlay (copy: docs/helm/qa6-values.yaml)
+#   https://prod-gitlab.sprinklr.com/itops/spr-helm-charts/-/merge_requests/2588
+# ArgoCD: qa6-selenium-gke-reportportal @ SRE-869, valueFiles: [values.yaml, env/qa6-values.yaml]
+
+serviceapi:
+  image:
+    repository: iamansaxena/reportportal-custom-sprinklr
+    tag: service-api-5.15.1-custom
+    pullPolicy: Always
+  extraEnvs:
+    - name: RP_ENVIRONMENT_VARIABLE_HISTORY_OLD
+      value: "true"
+
+serviceui:
+  image:
+    repository: iamansaxena/reportportal-custom-sprinklr
+    tag: service-ui-5.15.2.1-custom
+    pullPolicy: Always
+
+uat:
+  image:
+    repository: reportportal/service-authorization
+    tag: 5.15.0
+  superadminInitPasswd:
+    password: ""
+
+serviceindex:
+  image:
+    repository: reportportal/service-index
+    tag: 5.15.0
+
+servicejobs:
+  image:
+    repository: reportportal/service-jobs
+    tag: 5.15.0
+
+serviceanalyzer:
+  replicaCount: 10
+  image:
+    repository: reportportal/service-auto-analyzer
+    tag: 5.15.1
+
+serviceanalyzertrain:
+  replicaCount: 15
+
+migrations:
+  image:
+    repository: reportportal/migrations
+    tag: 5.15.1
+
+# QA6 Postgres: mirror bitnamilegacy images — GKE mirror.gcr.io returns 403 for docker.io/bitnamilegacy/*.
+# Build/push: ./scripts/push-postgres-prod-images.sh
+# Full overlay: docs/helm/qa6-values.yaml (postgresql.image + postgresql.metrics.image)
+postgresql:
+  image:
+    registry: docker.io
+    repository: iamansaxena/reportportal-custom-sprinklr
+    tag: bitnamilegacy-postgresql-16.6.0-debian-12-r2
+    pullPolicy: Always
+  metrics:
+    enabled: true
+    image:
+      registry: docker.io
+      repository: iamansaxena/reportportal-custom-sprinklr
+      tag: bitnamilegacy-postgres-exporter-0.15.0-debian-12-r43
+      pullPolicy: Always
+
+# QA6 uses S3 (storage.type=s3 → DATASTORE_TYPE=s3). See env/qa6-values.yaml for full storage/GCP/AWS/postgres settings.

@@ -1,0 +1,144 @@
+# QA6 ReportPortal — environment overlay (spr-ops / qa6-selenium-gke-reportportal)
+# Canonical copy for docs; source of truth in spr-helm-charts MR !2588:
+#   charts/reportportal/env/qa6-values.yaml on branch SRE-869-qa6-rp-515-custom
+# ArgoCD: qa6-selenium-gke-reportportal @ SRE-869
+#   helm.valueFiles: [values.yaml, env/qa6-values.yaml]
+#
+# Codifies 5.15.1-custom / 5.15.2.1-custom cutover.
+# UI 5.15.2.1-custom: Jira Post Issue, ticket tooltip, ERROR/FATAL logs (custom JIRA Cloud plugin).
+# UI 5.15.2-custom: Component Health Check drill-down loading fix (2026-06-17).
+#
+# Critical: storage.type must be "s3" (not aws-s3) — chart maps it to DATASTORE_TYPE.
+# GKE nodes pull docker.io via mirror.gcr.io; bitnamilegacy/* often returns 403 — use mirrored tags below.
+
+serviceapi:
+  replicaCount: 2
+  image:
+    repository: iamansaxena/reportportal-custom-sprinklr
+    tag: service-api-5.15.1-custom
+  resources:
+    requests:
+      cpu: "2"
+      memory: 4Gi
+    limits:
+      cpu: "4"
+      memory: 6Gi
+  amqp:
+    prefetchCount: 3
+  extraEnvs:
+    - name: RP_ENVIRONMENT_VARIABLE_HISTORY_OLD
+      value: "true"
+    - name: GCP_OAUTH_AUD
+      value: qa6-reportportal-gsa
+    - name: AWS_ROLE_ARN
+      value: arn:aws:iam::869367471674:role/spr-qa6-reportportal-s3-role
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+
+serviceui:
+  replicaCount: 2
+  image:
+    repository: iamansaxena/reportportal-custom-sprinklr
+    tag: service-ui-5.15.2.1-custom
+    pullPolicy: Always
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+
+uat:
+  replicaCount: 2
+  image:
+    repository: reportportal/service-authorization
+    tag: 5.15.0
+  resources:
+    requests:
+      cpu: "1"
+      memory: 3Gi
+    limits:
+      cpu: "1"
+      memory: 3Gi
+  extraEnvs:
+    - name: GCP_OAUTH_AUD
+      value: qa6-reportportal-gsa
+    - name: AWS_ROLE_ARN
+      value: arn:aws:iam::869367471674:role/spr-qa6-reportportal-s3-role
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+
+serviceindex:
+  image:
+    repository: reportportal/service-index
+    tag: 5.15.0
+
+servicejobs:
+  image:
+    repository: reportportal/service-jobs
+    tag: 5.15.0
+
+serviceanalyzer:
+  replicaCount: 10
+  image:
+    repository: reportportal/service-auto-analyzer
+    tag: 5.15.1
+  resources:
+    requests:
+      cpu: "2"
+      memory: 12Gi
+    limits:
+      cpu: "2"
+      memory: 12Gi
+
+serviceanalyzertrain:
+  replicaCount: 15
+  resources:
+    requests:
+      cpu: "2"
+      memory: 12Gi
+    limits:
+      cpu: "2"
+      memory: 12Gi
+
+migrations:
+  image:
+    repository: reportportal/migrations
+    tag: 5.15.1
+
+minio:
+  install: false
+
+storage:
+  type: s3
+  region: us-standard
+  bucket:
+    type: single
+    bucketDefaultName: qa6-reportportal-bucket
+
+postgresql:
+  image:
+    registry: docker.io
+    repository: iamansaxena/reportportal-custom-sprinklr
+    tag: bitnamilegacy-postgresql-16.6.0-debian-12-r2
+    pullPolicy: Always
+  metrics:
+    enabled: true
+    image:
+      registry: docker.io
+      repository: iamansaxena/reportportal-custom-sprinklr
+      tag: bitnamilegacy-postgres-exporter-0.15.0-debian-12-r43
+      pullPolicy: Always
+  primary:
+    persistence:
+      size: 300Gi
+    resources:
+      requests:
+        memory: 16Gi
+      limits:
+        memory: 28Gi
+
+opensearch:
+  singleNode: true

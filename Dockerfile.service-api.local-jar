@@ -1,0 +1,17 @@
+# Runtime-only image: use AFTER host Gradle build produces the exec JAR with correct classes.
+# Verify: jar tf service-api/build/libs/service-api-*exec.jar | grep PluginLoaderImpl
+# Expected: BOOT-INF/classes/com/epam/ta/reportportal/.../PluginLoaderImpl.class
+#
+# Build:
+#   cd service-api && JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew bootJar -x test -Dorg.gradle.project.version=5.15.1-stability
+#   cd .. && docker build -f Dockerfile.service-api.local-jar -t reportportal/service-api:5.15.1-stability .
+FROM amazoncorretto:21.0.10
+ARG APP_VERSION=5.15.1-stability
+LABEL version="${APP_VERSION}" description="ReportPortal API (pre-built JAR from host Gradle)"
+ENV APP_DIR=/usr/app
+ENV JAVA_OPTS="-Xmx1g -XX:+UseG1GC -XX:InitiatingHeapOccupancyPercent=70 -Djava.security.egd=file:/dev/./urandom "
+WORKDIR $APP_DIR
+COPY service-api/build/libs/service-api-5.15.1-custom-exec.jar ./app.jar
+VOLUME ["/tmp"]
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS} -jar ${APP_DIR}/app.jar"]

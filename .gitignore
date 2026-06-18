@@ -1,0 +1,16 @@
+# Meta repo — exclude embedded service clones (each lives in its own fork)
+service-api/
+service-ui/
+service-authorization/
+service-jobs/
+service-index/
+service-auto-analyzer/
+commons/
+commons-dao/
+plugin-bts-jira-cloud/
+migrations/
+kubernetes-helm/
+.cursor/
+*.jar
+.env
+.DS_Store
