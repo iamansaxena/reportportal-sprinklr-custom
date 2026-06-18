@@ -95,7 +95,7 @@ These remain on fork branch **`sprinklr-custom`** only:
 - [ ] Dashboard widget: multilevel drill-down, bands, launch columns.
 - [ ] Post Issue: CARE custom fields; payload uses names not raw option IDs.
 - [ ] Post Issue with logs: only ERROR/FATAL lines in Jira description.
-- [ ] Hover linked ticket: Reporter, Assignee, Created, Fix version, Severity.
+- [ ] Hover linked ticket: Reporter, Assignee, Created, Severity (no fixVersions — Sprinklr-only on fork).
 - [ ] History page: failed runs visible when agent changes `testCaseId`.
 
 ---
