@@ -3,6 +3,14 @@
 Cross-repository change set contributed from production fork maintained by **iamansaxena**.  
 Each linked PR targets the **official** `reportportal/*` repository on branch **`develop`** (or **`master`** for kubernetes), rebased as a single commit where possible.
 
+**Full custom backup (including Sprinklr-only code):** https://github.com/iamansaxena/reportportal-sprinklr-custom — see `README-SPRINKLR-FORK.md` and `sprinklr-custom` branch on each service fork.
+
+## Sprinklr-only (not in upstream MRs)
+
+These remain on fork branch **`sprinklr-custom`** only:
+
+- Jira **fixVersions** — tooltip field, `Ticket` DTO, plugin fetch/map, Post Issue version-ID payload (`utils.js`)
+
 ## Related pull requests
 
 | Repository | Upstream PR | Custom branch |
